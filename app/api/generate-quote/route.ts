@@ -1,10 +1,6 @@
 import OpenAI from "openai";
 import { NextResponse } from "next/server";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || "build-placeholder",
-});
-
 type PricingSettings = {
   businessName?: string;
   paintingRate?: number;
@@ -243,6 +239,17 @@ Final pricing depends on cleaning scope, frequency, floor types, restrooms, spec
 }
 
 export async function POST(req: Request) {
+  const apiKey = process.env.OPENAI_API_KEY;
+
+  if (!apiKey) {
+    return NextResponse.json(
+      { error: "OpenAI API key is not configured" },
+      { status: 503 }
+    );
+  }
+
+  const openai = new OpenAI({ apiKey });
+
   try {
     const body = await req.json();
 
